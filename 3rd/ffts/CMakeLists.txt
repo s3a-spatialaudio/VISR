@@ -1,7 +1,9 @@
 # Increase CMake version requirement to silence Cmake deprecation warnings.
 cmake_minimum_required(VERSION 3.5...4.3 FATAL_ERROR)
 
-project(ffts C ASM)
+# The ASM language is enabled further below, only if assembly sources are
+# actually used (32-bit ARM NEON/VFP builds).
+project(ffts C)
 
 # TODO: to support AutoConfigure building, this should came from "template" file
 set(FFTS_MAJOR 0)
@@ -340,6 +342,11 @@ if(NOT DISABLE_DYNAMIC_CODE)
     set(DISABLE_DYNAMIC_CODE ON)
   endif(CMAKE_SYSTEM_PROCESSOR MATCHES "amd64.*|x86_64.*|AMD64.*")
 endif(NOT DISABLE_DYNAMIC_CODE)
+
+# Only add ASM if it is actually used (32-bit ARM NEON/VFP builds).
+if(ENABLE_NEON OR (ENABLE_VFP AND NOT DISABLE_DYNAMIC_CODE))
+  enable_language(ASM)
+endif()
 
 if(ENABLE_NEON)
   list(APPEND FFTS_SOURCES
