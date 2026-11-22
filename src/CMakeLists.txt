@@ -111,6 +111,34 @@ if( BUILD_PYTHON_BINDINGS )
   list( APPEND VISR_LIBRARIES pythoncomponents )
 endif( BUILD_PYTHON_BINDINGS )
 
+##### Minimum C++ standard as a usage requirement of the VISR libraries
+
+# Attach the minimum C++ standard (VISR_MINIMUM_CXX_STANDARD, see the main
+# CMakeLists.txt) to all VISR libraries as a PUBLIC compile feature. It is
+# exported with the library targets (INTERFACE_COMPILE_FEATURES), so it also
+# applies to projects using the VISR libraries:
+# * The feature is a minimum, not a limit. CMake compiles each target with the
+#   highest standard among its own CXX_STANDARD (or CMAKE_CXX_STANDARD), its own
+#   compile features, and those of the targets it links to. A project using a
+#   newer standard (e.g., C++17 or C++20) keeps it.
+# * A project requesting an older standard (e.g., CMAKE_CXX_STANDARD 11) is
+#   compiled with VISR's minimum standard for all targets that link VISR
+#   libraries, because the VISR headers require it. CMake raises the standard
+#   silently, even if CXX_STANDARD_REQUIRED is set.
+# * The VISR build itself is not affected, because CMAKE_CXX_STANDARD is
+#   checked to be at least the minimum standard.
+# Note: VISR's public headers must therefore not change declarations depending
+# on the C++ standard (__cplusplus, _MSVC_LANG), because projects using VISR
+# may compile them with a different standard than the VISR libraries.
+foreach( _VISR_LIB IN LISTS VISR_LIBRARIES )
+  foreach( _VISR_LIB_TYPE IN LISTS VISR_BUILD_LIBRARY_TYPES )
+    if( TARGET ${_VISR_LIB}_${_VISR_LIB_TYPE} )
+      target_compile_features( ${_VISR_LIB}_${_VISR_LIB_TYPE}
+        PUBLIC cxx_std_${VISR_MINIMUM_CXX_STANDARD} )
+    endif()
+  endforeach()
+endforeach()
+
 ##### CMake packaging
 
 # Define a list for the exported components (will be populated below).

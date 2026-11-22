@@ -60,12 +60,30 @@ add_definitions( -DVISR_PATCH_VERSION=${VISR_VERSION_PATCH} )
 INCLUDE( CTest )
 
 ## Set C++ standard used.
-
-# Enable C++ 14 support
-set( CMAKE_CXX_STANDARD 14 )
+# Minimum standard required by VISR, language features beyond this standard
+# must not be used in the source code.
+# However, VISR can be built with higher standard versions by setting the
+# CMAKE_CXX_STANDARD variable externally.
+set(VISR_MINIMUM_CXX_STANDARD 14) # Minimum admissible standard.
+if(NOT CMAKE_CXX_STANDARD) # Not set or empty
+  # Use the minimum standard by default.
+  set(CMAKE_CXX_STANDARD ${VISR_MINIMUM_CXX_STANDARD})
+endif()
+# The values of CMAKE_CXX_STANDARD are not ordered numerically (98 denotes
+# C++98), therefore we compare their positions in the list of valid values.
+set( _VISR_CXX_STANDARDS 98 11 14 17 20 23 26 )
+list( FIND _VISR_CXX_STANDARDS "${CMAKE_CXX_STANDARD}" _VISR_CXX_STANDARD_IDX )
+list( FIND _VISR_CXX_STANDARDS "${VISR_MINIMUM_CXX_STANDARD}" _VISR_CXX_MINIMUM_IDX )
+if( _VISR_CXX_STANDARD_IDX EQUAL -1 )
+  message( FATAL_ERROR "Invalid CMAKE_CXX_STANDARD '${CMAKE_CXX_STANDARD}' "
+    "(valid values: ${_VISR_CXX_STANDARDS})." )
+elseif( _VISR_CXX_STANDARD_IDX LESS _VISR_CXX_MINIMUM_IDX )
+  message( FATAL_ERROR "C++ standard version ${CMAKE_CXX_STANDARD} is less than "
+    "the minimum required version ${VISR_MINIMUM_CXX_STANDARD}." )
+endif()
 
 # Treat the above standard as a hard requirement rather than 'decaying' to a
-# previous standard if the requirments aren' met
+# previous standard if the requirements aren't met.
 set( CMAKE_CXX_STANDARD_REQUIRED ON )
 
 # Disable compiler-specific extensions (e.g., GNU extensions)
