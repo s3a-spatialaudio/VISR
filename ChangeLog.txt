@@ -59,6 +59,10 @@ Unreleased (since release 0.13.0)
   an upper bound of 4.3, opting into the NEW behaviour of all policies known up
   to that version.
 * BUILD: Set policy CMP0177 (normalisation of install() destination paths).
+* BUGFIX: The bundled FFTS library enables the ASM language only if assembly
+  sources are used (32-bit ARM with NEON or VFP). Configuring with
+  BUILD_FFTS=ON (the default) previously failed with MSVC if no assembler was
+  found ("No CMAKE_ASM_COMPILER could be found"), e.g. with VS2026.
 * CLEANUP: Removed the now-obsolete link libraries Boost::system (header-only
   since Boost 1.69) as well as Boost::thread and Boost::atomic from librcl,
   libsignalflows and libsignalflowspython, and removed thread and atomic from
