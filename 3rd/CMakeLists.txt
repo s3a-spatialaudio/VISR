@@ -6,15 +6,15 @@ set( CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/bin )
 
 # Build the FFTS library.
 if( BUILD_FFTS )
-  # First, provide hard-coded settings for the FFTS'configuration options
+  # First, provide hard-coded settings for the FFTS configuration options
   set( GENERATE_POSITION_INDEPENDENT_CODE ON CACHE BOOL
   "Force position-independent code for 3rd-party library ffts." FORCE )
-  #  According to FFTS' CmakeLists.txt, ENABLE_AVX is for debugging only.
+  # According to FFTS' CMakeLists.txt, ENABLE_AVX is for testing only.
   set( ENABLE_AVX OFF CACHE BOOL "Disable AVX code generation for ffts." )
-  if( VISR_SYSTEM_PROCESSOR STREQUAL 'armv7l' )
-    set( ENABLE_NEON ON CACHE BOOL "FFTS: Enable double-precision arithmethic." FORCE )
-  endif( VISR_SYSTEM_PROCESSOR STREQUAL 'armv7l' )
-  set( ENABLE_DOUBLE ON CACHE BOOL "FFTS: Enable double-precision arithmethic." FORCE )
+  if( VISR_SYSTEM_PROCESSOR STREQUAL "armv7l" )
+    set( ENABLE_NEON ON CACHE BOOL "FFTS: Enable NEON instructions." FORCE )
+  endif( VISR_SYSTEM_PROCESSOR STREQUAL "armv7l" )
+  set( ENABLE_DOUBLE ON CACHE BOOL "FFTS: Enable double-precision arithmetic." FORCE )
   # It is not clear whether and where the shared variant will be used,
   # but certainly only if VISR shared libraries are also built.
   if( "shared" IN_LIST VISR_BUILD_LIBRARY_TYPES )
