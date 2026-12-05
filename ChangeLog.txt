@@ -17,6 +17,15 @@ Unreleased (since release 0.13.0)
   or -DPython_ROOT_DIR=<install prefix> (absolute paths) to build against a
   specific Python distribution or virtual environment.
 * BREAKING CHANGE: The minimum required CMake version is now 3.12 (was 3.5).
+* BUILD: VISR requires C++14 (VISR_MINIMUM_CXX_STANDARD) and is built with this
+  standard by default. A newer standard can be selected with
+  -DCMAKE_CXX_STANDARD=<17|20|23|26>; older or invalid values are rejected at
+  configure time.
+* BUILD: The VISR library targets export the minimum C++ standard as a usage
+  requirement (compile feature cxx_std_14). Projects linking VISR libraries
+  are therefore compiled with at least C++14. This is a minimum only: projects
+  using a newer standard keep it, while projects requesting an older standard
+  are raised to C++14 for the targets that link VISR libraries.
 * BUILD: pybind11 is not included in the source tree any more and is always
   located with find_package(pybind11). An installed pybind11 package (version
   2.13 or newer) is used if found, e.g., installed into the Python distribution
